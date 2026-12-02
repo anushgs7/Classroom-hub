@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · Classroom Hub'">Classroom Hub</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<nav th:fragment="nav(active)" class="nav">
+  <a class="brand" th:href="@{/}">Classroom<span>Hub</span></a>
+  <div class="links" th:if="${me != null and me.lecturer}">
+    <a th:href="@{/lecturer}" th:classappend="${active == 'dashboard'} ? 'on'">Dashboard</a>
+    <a th:href="@{/lecturer/quizzes}" th:classappend="${active == 'quizzes'} ? 'on'">Quizzes</a>
+    <a th:href="@{/lecturer/assignments}" th:classappend="${active == 'assignments'} ? 'on'">Assignments</a>
+    <a th:href="@{/lecturer/homeworks}" th:classappend="${active == 'homeworks'} ? 'on'">Homework</a>
+  </div>
+  <div class="links" th:if="${me != null and !me.lecturer}">
+    <a th:href="@{/student}" th:classappend="${active == 'dashboard'} ? 'on'">My progress</a>
+    <a th:href="@{/student/quizzes}" th:classappend="${active == 'quizzes'} ? 'on'">Quizzes</a>
+    <a th:href="@{/student/assignments}" th:classappend="${active == 'assignments'} ? 'on'">Assignments</a>
+    <a th:href="@{/student/homeworks}" th:classappend="${active == 'homeworks'} ? 'on'">Homework</a>
+  </div>
+  <form class="user" th:action="@{/logout}" method="post" th:if="${me != null}">
+    <span th:text="${me.fullName}">Name</span>
+    <span class="tag" th:text="${me.lecturer} ? 'Lecturer' : 'Student'">Role</span>
+    <button class="btn small ghost">Sign out</button>
+  </form>
+</nav>
+<div th:fragment="flash" class="flash-wrap">
+  <div class="alert ok" th:if="${success}" th:text="${success}"></div>
+  <div class="alert err" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<!-- Progress view used by the student dashboard and the lecturer's per-student page -->
+<div th:fragment="progress(detail, viewer)">
+  <div class="cards" th:with="s=${detail.summary()}">
+    <div class="card stat big">
+      <div class="ring" th:style="'--p:' + ${s.overallPercent()}"><b th:text="${s.overallPercent()} + '%'">0%</b></div>
+      <div>Overall completion</div>
+    </div>
+    <div class="card stat"><b th:text="${s.avgQuizPercent()} + '%'">0%</b><span>Average quiz score</span>
+      <small th:text="${s.quizzesTaken()} + ' of ' + ${s.quizzesTotal()} + ' quizzes taken'"></small></div>
+    <div class="card stat"><b th:text="${s.assignmentsDone()} + '/' + ${s.assignmentsTotal()}">0/0</b><span>Assignments submitted</span></div>
+    <div class="card stat"><b th:text="${s.homeworksDone()} + '/' + ${s.homeworksTotal()}">0/0</b><span>Homework submitted</span></div>
+    <div class="card stat"><b th:text="${s.avgMarks() != null} ? ${s.avgMarks()} + '/100' : '—'">—</b><span>Average marks</span></div>
+  </div>
+
+  <h2>Quizzes</h2>
+  <p class="muted" th:if="${detail.quizzes().isEmpty()}">No quizzes yet.</p>
+  <table class="table" th:unless="${detail.quizzes().isEmpty()}">
+    <thead><tr><th>Quiz</th><th>Window</th><th>Status</th><th>Score</th></tr></thead>
+    <tbody>
+    <tr th:each="r : ${detail.quizzes()}">
+      <td><a th:href="${viewer == 'student'} ? @{/student/quizzes/{id}(id=${r.quiz().id})} : @{/lecturer/quizzes/{id}(id=${r.quiz().id})}" th:text="${r.quiz().title}">Quiz</a></td>
+      <td class="muted" th:text="${#temporals.format(r.quiz().startTime,'dd MMM HH:mm')} + ' → ' + ${#temporals.format(r.quiz().endTime,'dd MMM HH:mm')}"></td>
+      <td>
+        <span class="badge good" th:if="${r.attempt() != null}">Completed</span>
+        <span class="badge bad" th:if="${r.missed()}">Missed</span>
+        <span class="badge warn" th:if="${r.attempt() == null and r.status().name() == 'OPEN'}">Open now</span>
+        <span class="badge" th:if="${r.attempt() == null and r.status().name() == 'UPCOMING'}">Upcoming</span>
+      </td>
+      <td><span th:if="${r.attempt() != null}" th:text="${r.attempt().score} + '/' + ${r.attempt().total} + ' (' + ${r.attempt().percent} + '%)'"></span></td>
+    </tr>
+    </tbody>
+  </table>
+
+  <th:block th:each="grp : ${ {'Assignments', 'Homework'} }">
+    <h2 th:text="${grp}">Group</h2>
+    <th:block th:with="rows=${grp == 'Assignments'} ? ${detail.assignments()} : ${detail.homeworks()}">
+      <p class="muted" th:if="${rows.isEmpty()}">Nothing here yet.</p>
+      <table class="table" th:unless="${rows.isEmpty()}">
+        <thead><tr><th>Title</th><th>Due</th><th>Status</th><th>Marks</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${rows}">
+          <td><a th:href="${viewer == 'student'} ? @{/student/{k}/{id}(k=${r.work().type.path},id=${r.work().id})} : @{/lecturer/{k}/{id}(k=${r.work().type.path},id=${r.work().id})}" th:text="${r.work().title}">Title</a></td>
+          <td class="muted" th:text="${#temporals.format(r.work().dueAt,'dd MMM yyyy HH:mm')}"></td>
+          <td>
+            <span class="badge good" th:if="${r.state() == 'GRADED'}">Graded</span>
+            <span class="badge good" th:if="${r.state() == 'SUBMITTED'}">Submitted</span>
+            <span class="badge warn" th:if="${r.state() == 'PENDING'}">Pending</span>
+            <span class="badge bad" th:if="${r.state() == 'MISSED'}">Missed</span>
+          </td>
+          <td th:text="${r.submission() != null and r.submission().marks != null} ? ${r.submission().marks} + '/100' : '—'">—</td>
+        </tr>
+        </tbody>
+      </table>
+    </th:block>
+  </th:block>
+</div>
+</body>
+</html>

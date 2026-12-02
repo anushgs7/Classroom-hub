@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My progress')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('dashboard')}"></nav>
+<main>
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1 th:text="'Hello, ' + ${me.fullName}">Hello</h1>
+  <div th:replace="~{fragments :: progress(${detail}, 'student')}"></div>
+</main>
+</body>
+</html>

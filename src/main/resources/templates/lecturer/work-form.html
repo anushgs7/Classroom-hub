@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New ' + ${type.label})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${type.path})}"></nav>
+<main>
+  <a th:href="@{/lecturer/{k}(k=${type.path})}" th:text="'← ' + ${type.label} + 's'"></a>
+  <h1 th:text="'New ' + ${type.label.toLowerCase()}">New</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+  <form th:action="@{/lecturer/{k}(k=${type.path})}" method="post" enctype="multipart/form-data" class="form wide">
+    <label>Title <input name="title" th:value="${title}" required maxlength="150"></label>
+    <label>Description <textarea name="description" rows="6" maxlength="4000" th:text="${description}"></textarea></label>
+    <label>Due date &amp; time <input type="datetime-local" name="dueAt" required th:value="${dueAt != null} ? ${#temporals.format(dueAt,'yyyy-MM-dd''T''HH:mm')}"></label>
+    <label>Attach a PDF (optional, max 10 MB) <input type="file" name="pdf" accept="application/pdf,.pdf"></label>
+    <button class="btn">Publish</button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Register')}"></head>
+<body class="auth">
+<main class="auth-box">
+  <h1>Create account</h1>
+  <div class="alert err" th:if="${error}" th:text="${error}"></div>
+  <form th:action="@{/register}" method="post" class="form">
+    <label>I am a
+      <select name="role" id="role">
+        <option value="STUDENT" th:selected="${role == null or role.name() == 'STUDENT'}">Student</option>
+        <option value="LECTURER" th:selected="${role != null and role.name() == 'LECTURER'}">Lecturer</option>
+      </select>
+    </label>
+    <label>Full name <input name="fullName" th:value="${fullName}" required maxlength="80"></label>
+    <label>Username <input name="username" th:value="${username}" required pattern="[A-Za-z0-9_.\-]{3,30}" title="3-30 letters, digits, . _ -"></label>
+    <label>Password <input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+    <label id="codeRow" hidden>Lecturer access code <input name="code" autocomplete="off"></label>
+    <button class="btn">Register</button>
+  </form>
+  <p class="muted">Already registered? <a th:href="@{/login}">Sign in</a></p>
+</main>
+<script>
+  const role = document.getElementById('role'), row = document.getElementById('codeRow');
+  const sync = () => row.hidden = role.value !== 'LECTURER';
+  role.addEventListener('change', sync); sync();
+</script>
+</body>
+</html>

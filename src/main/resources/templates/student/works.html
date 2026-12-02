@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${type.label} + 's')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${type.path})}"></nav>
+<main>
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1 th:text="${type.label} + 's'">Works</h1>
+  <p class="muted" th:if="${rows.isEmpty()}">Nothing has been set yet.</p>
+  <div class="list">
+    <a class="item" th:each="r : ${rows}" th:href="@{/student/{k}/{id}(k=${type.path},id=${r.work().id})}">
+      <div><b th:text="${r.work().title}">Title</b>
+        <div class="muted" th:text="'Due ' + ${#temporals.format(r.work().dueAt,'dd MMM yyyy HH:mm')}"></div></div>
+      <div>
+        <span class="badge good" th:if="${r.state() == 'GRADED'}" th:text="'Graded ' + ${r.submission().marks} + '/100'"></span>
+        <span class="badge good" th:if="${r.state() == 'SUBMITTED'}">Submitted</span>
+        <span class="badge warn" th:if="${r.state() == 'PENDING'}">To do</span>
+        <span class="badge bad" th:if="${r.state() == 'MISSED'}">Missed</span>
+      </div>
+    </a>
+  </div>
+</main>
+</body>
+</html>

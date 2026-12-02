@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${student.fullName})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('dashboard')}"></nav>
+<main>
+  <a th:href="@{/lecturer}">← All students</a>
+  <div class="page-head"><h1 th:text="${student.fullName}">Student</h1><span class="muted" th:text="'@' + ${student.username}"></span></div>
+  <div th:replace="~{fragments :: progress(${detail}, 'lecturer')}"></div>
+</main>
+</body>
+</html>

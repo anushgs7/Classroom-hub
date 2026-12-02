@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Quizzes')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('quizzes')}"></nav>
+<main>
+  <div th:replace="~{fragments :: flash}"></div>
+  <div class="page-head"><h1>Quizzes</h1><a class="btn" th:href="@{/lecturer/quizzes/new}">+ New quiz</a></div>
+  <p class="muted" th:if="${quizzes.isEmpty()}">No quizzes yet. Create the first one.</p>
+  <table class="table" th:unless="${quizzes.isEmpty()}">
+    <thead><tr><th>Title</th><th>Questions</th><th>Starts</th><th>Ends</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <tr th:each="q : ${quizzes}">
+      <td><a th:href="@{/lecturer/quizzes/{id}(id=${q.id})}" th:text="${q.title}">Title</a></td>
+      <td th:text="${q.questions.size()}"></td>
+      <td th:text="${#temporals.format(q.startTime,'dd MMM yyyy HH:mm')}"></td>
+      <td th:text="${#temporals.format(q.endTime,'dd MMM yyyy HH:mm')}"></td>
+      <td><span class="badge" th:classappend="${q.status.name() == 'OPEN'} ? 'warn' : (${q.status.name() == 'CLOSED'} ? 'good' : '')" th:text="${q.status.name().substring(0,1) + q.status.name().substring(1).toLowerCase()}"></span></td>
+      <td class="right"><form th:action="@{/lecturer/quizzes/{id}/delete(id=${q.id})}" method="post" onsubmit="return confirm('Delete this quiz and all student results?')"><button class="btn small danger">Delete</button></form></td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

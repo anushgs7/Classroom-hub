@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New quiz')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('quizzes')}"></nav>
+<main>
+  <a th:href="@{/lecturer/quizzes}">← Quizzes</a>
+  <h1>New quiz</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+  <form th:action="@{/lecturer/quizzes}" method="post" class="form wide">
+    <label>Title <input name="title" th:value="${title}" required maxlength="150"></label>
+    <label>Description / instructions <textarea name="description" rows="2" maxlength="2000" th:text="${description}"></textarea></label>
+    <div class="row">
+      <label>Opens at <input type="datetime-local" name="startTime" required th:value="${startTime != null} ? ${#temporals.format(startTime,'yyyy-MM-dd''T''HH:mm')}"></label>
+      <label>Closes at <input type="datetime-local" name="endTime" required th:value="${endTime != null} ? ${#temporals.format(endTime,'yyyy-MM-dd''T''HH:mm')}"></label>
+    </div>
+    <p class="muted">Students can start and submit only between these two times. Each student gets one attempt.</p>
+
+    <h2>Questions</h2>
+    <div id="questions">
+      <fieldset class="question" th:each="q : ${questions}">
+        <legend>Question <span class="qnum">1</span> <button type="button" class="btn small ghost rm">Remove</button></legend>
+        <input name="qText" th:value="${q.text}" placeholder="Question text" required maxlength="1000">
+        <div class="opt" th:each="o, i : ${q.options}">
+          <input type="radio" class="correct" th:value="${i.index}" th:checked="${q.correct == i.index}" title="Mark as the correct answer">
+          <input name="qOpt" th:value="${o}" th:placeholder="'Option ' + ${'ABCD'.substring(i.index, i.index + 1)}" required maxlength="500">
+        </div>
+        <input type="hidden" name="qCorrect" th:value="${q.correct}">
+        <small class="muted">Select the radio button beside the correct option.</small>
+      </fieldset>
+    </div>
+    <button type="button" class="btn ghost" id="addQ">+ Add question</button>
+    <hr>
+    <button class="btn">Publish quiz</button>
+  </form>
+</main>
+<script th:src="@{/js/quiz-form.js}"></script>
+</body>
+</html>

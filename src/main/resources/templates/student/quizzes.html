@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Quizzes')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('quizzes')}"></nav>
+<main>
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1>Quizzes</h1>
+  <p class="muted" th:if="${rows.isEmpty()}">No quizzes have been set yet.</p>
+  <div class="list">
+    <a class="item" th:each="r : ${rows}" th:href="@{/student/quizzes/{id}(id=${r.quiz().id})}">
+      <div><b th:text="${r.quiz().title}">Quiz</b>
+        <div class="muted" th:text="${#temporals.format(r.quiz().startTime,'dd MMM HH:mm')} + ' → ' + ${#temporals.format(r.quiz().endTime,'dd MMM HH:mm')} + ' · ' + ${r.quiz().questions.size()} + ' questions'"></div></div>
+      <div>
+        <span class="badge good" th:if="${r.attempt() != null}" th:text="${r.attempt().score} + '/' + ${r.attempt().total}"></span>
+        <span class="badge bad" th:if="${r.missed()}">Missed</span>
+        <span class="badge warn" th:if="${r.attempt() == null and r.status().name() == 'OPEN'}">Open now</span>
+        <span class="badge" th:if="${r.attempt() == null and r.status().name() == 'UPCOMING'}">Upcoming</span>
+      </div>
+    </a>
+  </div>
+</main>
+</body>
+</html>

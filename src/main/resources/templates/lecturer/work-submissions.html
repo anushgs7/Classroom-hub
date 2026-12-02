@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${work.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${type.path})}"></nav>
+<main>
+  <a th:href="@{/lecturer/{k}(k=${type.path})}" th:text="'← ' + ${type.label} + 's'"></a>
+  <div class="page-head"><h1 th:text="${work.title}">Title</h1></div>
+  <div th:replace="~{fragments :: flash}"></div>
+  <p class="muted" th:text="'Due ' + ${#temporals.format(work.dueAt,'dd MMM yyyy HH:mm')}"></p>
+  <p class="pre" th:text="${work.description}"></p>
+  <p th:if="${work.hasPdf}"><a class="btn small ghost" th:href="@{/files/work/{id}(id=${work.id})}" target="_blank" th:text="'📄 ' + ${work.pdfOriginalName}"></a></p>
+
+  <h2 th:text="'Submissions (' + ${submissions.size()} + ')'">Submissions</h2>
+  <p class="muted" th:if="${submissions.isEmpty()}">No submissions yet.</p>
+  <div class="sub" th:each="s : ${submissions}">
+    <div class="sub-head">
+      <a th:href="@{/lecturer/students/{id}(id=${s.student.id})}" th:text="${s.student.fullName}"></a>
+      <span class="muted" th:text="'submitted ' + ${#temporals.format(s.submittedAt,'dd MMM HH:mm')}"></span>
+      <a th:if="${s.hasFile}" th:href="@{/files/submission/{id}(id=${s.id})}" target="_blank" th:text="'📄 ' + ${s.fileOriginalName}"></a>
+    </div>
+    <p class="pre" th:if="${s.note}" th:text="${s.note}"></p>
+    <form th:action="@{/lecturer/submissions/{id}/grade(id=${s.id})}" method="post" class="inline-form">
+      <input type="number" name="marks" min="0" max="100" required placeholder="Marks /100" th:value="${s.marks}">
+      <input name="feedback" placeholder="Feedback (optional)" maxlength="2000" th:value="${s.feedback}">
+      <button class="btn small" th:text="${s.marks == null} ? 'Save marks' : 'Update'"></button>
+    </form>
+  </div>
+  <th:block th:if="${!missing.isEmpty()}">
+    <h2>Not submitted</h2>
+    <p><span class="badge" th:each="s : ${missing}" th:text="${s.fullName}" style="margin-right:.4rem"></span></p>
+  </th:block>
+</main>
+</body>
+</html>

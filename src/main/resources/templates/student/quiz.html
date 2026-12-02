@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${quiz.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('quizzes')}"></nav>
+<main>
+  <a th:href="@{/student/quizzes}">← Quizzes</a>
+  <h1 th:text="${quiz.title}">Quiz</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+  <p class="muted" th:text="${#temporals.format(quiz.startTime,'EEE dd MMM yyyy HH:mm')} + ' → ' + ${#temporals.format(quiz.endTime,'EEE dd MMM yyyy HH:mm')}"></p>
+  <p th:text="${quiz.description}"></p>
+
+  <!-- Result, shown instantly after submitting -->
+  <th:block th:if="${attempt != null}">
+    <div class="result">
+      <div class="ring" th:style="'--p:' + ${attempt.percent}"><b th:text="${attempt.percent} + '%'"></b></div>
+      <div><h2 th:text="'You scored ' + ${attempt.score} + ' out of ' + ${attempt.total}">Score</h2>
+        <span class="muted" th:text="'Submitted ' + ${#temporals.format(attempt.submittedAt,'dd MMM yyyy HH:mm:ss')}"></span></div>
+    </div>
+    <div class="question review" th:each="q, qi : ${quiz.questions}" th:with="chosen=${attempt.answers.get(qi.index)}">
+      <p><b th:text="${qi.count} + '. ' + ${q.text}"></b></p>
+      <div class="ans" th:each="o, oi : ${q.options}"
+           th:classappend="${oi.index == q.correctIndex} ? 'right' : (${oi.index == chosen} ? 'wrong' : '')">
+        <span th:text="${'ABCD'.substring(oi.index, oi.index + 1)} + '.'"></span> <span th:text="${o}"></span>
+        <em th:if="${oi.index == chosen and oi.index == q.correctIndex}">✓ your answer</em>
+        <em th:if="${oi.index == chosen and oi.index != q.correctIndex}">✗ your answer</em>
+        <em th:if="${oi.index == q.correctIndex and oi.index != chosen}">correct answer</em>
+      </div>
+      <small class="muted" th:if="${chosen == -1}">You did not answer this question.</small>
+    </div>
+  </th:block>
+
+  <th:block th:if="${attempt == null}">
+    <div class="alert warn" th:if="${status.name() == 'UPCOMING'}" th:text="'This quiz opens on ' + ${#temporals.format(quiz.startTime,'dd MMM yyyy HH:mm')} + '. Come back then.'"></div>
+    <div class="alert err" th:if="${status.name() == 'CLOSED'}">This quiz has closed and you did not submit an attempt.</div>
+    <form th:if="${status.name() == 'OPEN'}" th:action="@{/student/quizzes/{id}/submit(id=${quiz.id})}" method="post"
+          id="quizForm" th:attr="data-end=${#temporals.format(quiz.endTime,'yyyy-MM-dd''T''HH:mm:ss')}">
+      <div class="alert warn">Closes in <b id="countdown">…</b>. You get <b>one attempt</b>; unanswered questions score zero.</div>
+      <div class="question" th:each="q, qi : ${quiz.questions}">
+        <p><b th:text="${qi.count} + '. ' + ${q.text}"></b></p>
+        <label class="ans pick" th:each="o, oi : ${q.options}">
+          <input type="radio" th:name="'q' + ${q.id}" th:value="${oi.index}">
+          <span th:text="${'ABCD'.substring(oi.index, oi.index + 1)} + '.'"></span> <span th:text="${o}"></span>
+        </label>
+      </div>
+      <button class="btn" onclick="return confirm('Submit your answers? You cannot retake this quiz.')">Submit answers</button>
+    </form>
+  </th:block>
+</main>
+<script th:if="${attempt == null and status.name() == 'OPEN'}" th:src="@{/js/quiz-take.js}"></script>
+</body>
+</html>

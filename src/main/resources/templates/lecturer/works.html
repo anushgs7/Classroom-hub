@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${type.label} + 's')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${type.path})}"></nav>
+<main>
+  <div th:replace="~{fragments :: flash}"></div>
+  <div class="page-head"><h1 th:text="${type.label} + 's'">Works</h1>
+    <a class="btn" th:href="@{/lecturer/{k}/new(k=${type.path})}" th:text="'+ New ' + ${type.label.toLowerCase()}"></a></div>
+  <p class="muted" th:if="${works.isEmpty()}">Nothing published yet.</p>
+  <table class="table" th:unless="${works.isEmpty()}">
+    <thead><tr><th>Title</th><th>Due</th><th>PDF</th><th>Submitted</th><th></th></tr></thead>
+    <tbody><tr th:each="w : ${works}">
+      <td><a th:href="@{/lecturer/{k}/{id}(k=${type.path},id=${w.id})}" th:text="${w.title}"></a></td>
+      <td><span th:text="${#temporals.format(w.dueAt,'dd MMM yyyy HH:mm')}"></span> <span class="badge" th:unless="${w.open}">Closed</span></td>
+      <td><a th:if="${w.hasPdf}" th:href="@{/files/work/{id}(id=${w.id})}" target="_blank">View</a></td>
+      <td th:text="${counts.get(w.id)} + '/' + ${studentCount}"></td>
+      <td class="right"><form th:action="@{/lecturer/{k}/{id}/delete(k=${type.path},id=${w.id})}" method="post" onsubmit="return confirm('Delete this and all submissions?')"><button class="btn small danger">Delete</button></form></td>
+    </tr></tbody>
+  </table>
+</main>
+</body>
+</html>

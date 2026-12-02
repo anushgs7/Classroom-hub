@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${work.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav(${type.path})}"></nav>
+<main>
+  <a th:href="@{/student/{k}(k=${type.path})}" th:text="'← ' + ${type.label} + 's'"></a>
+  <h1 th:text="${work.title}">Title</h1>
+  <div th:replace="~{fragments :: flash}"></div>
+  <p class="muted" th:text="'Due ' + ${#temporals.format(work.dueAt,'EEE dd MMM yyyy HH:mm')}"></p>
+  <p class="pre" th:text="${work.description}"></p>
+  <p th:if="${work.hasPdf}"><a class="btn small ghost" th:href="@{/files/work/{id}(id=${work.id})}" target="_blank" th:text="'📄 ' + ${work.pdfOriginalName}"></a></p>
+
+  <div class="card" th:if="${submission != null}">
+    <h2>Your submission</h2>
+    <p class="muted" th:text="'Submitted ' + ${#temporals.format(submission.submittedAt,'dd MMM yyyy HH:mm')}"></p>
+    <p class="pre" th:if="${submission.note}" th:text="${submission.note}"></p>
+    <p th:if="${submission.hasFile}"><a th:href="@{/files/submission/{id}(id=${submission.id})}" target="_blank" th:text="'📄 ' + ${submission.fileOriginalName}"></a></p>
+    <div th:if="${submission.marks != null}" class="alert ok">
+      <b th:text="'Marks: ' + ${submission.marks} + '/100'"></b>
+      <div th:if="${submission.feedback}" th:text="${submission.feedback}"></div>
+    </div>
+    <p class="muted" th:if="${submission.marks == null}">Waiting to be graded.</p>
+  </div>
+
+  <div class="alert err" th:if="${!work.open and submission == null}">The deadline has passed and no submission was received.</div>
+  <form th:if="${work.open}" th:action="@{/student/{k}/{id}/submit(k=${type.path},id=${work.id})}" method="post" enctype="multipart/form-data" class="form wide">
+    <h2 th:text="${submission == null} ? 'Submit your work' : 'Resubmit (replaces your previous submission until the deadline)'"></h2>
+    <label>Notes / answer text <textarea name="note" rows="5" maxlength="4000" th:text="${submission != null ? submission.note : ''}"></textarea></label>
+    <label>PDF upload (max 10 MB) <input type="file" name="file" accept="application/pdf,.pdf"></label>
+    <button class="btn" th:text="${submission == null} ? 'Submit' : 'Update submission'"></button>
+  </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('dashboard')}"></nav>
+<main>
+  <div th:replace="~{fragments :: flash}"></div>
+  <div class="page-head"><h1>Class progress</h1>
+    <div class="actions">
+      <a class="btn" th:href="@{/lecturer/quizzes/new}">+ Quiz</a>
+      <a class="btn" th:href="@{/lecturer/assignments/new}">+ Assignment</a>
+      <a class="btn" th:href="@{/lecturer/homeworks/new}">+ Homework</a>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card stat"><b th:text="${rows.size()}">0</b><span>Students</span></div>
+    <div class="card stat"><b th:text="${quizCount}">0</b><span>Quizzes</span></div>
+    <div class="card stat"><b th:text="${assignmentCount}">0</b><span>Assignments</span></div>
+    <div class="card stat"><b th:text="${homeworkCount}">0</b><span>Homework</span></div>
+  </div>
+  <p class="muted" th:if="${rows.isEmpty()}">No students have registered yet.</p>
+  <table class="table" th:unless="${rows.isEmpty()}">
+    <thead><tr><th>Student</th><th>Quizzes</th><th>Avg quiz</th><th>Assignments</th><th>Homework</th><th>Avg marks</th><th>Overall</th></tr></thead>
+    <tbody>
+    <tr th:each="s : ${rows}">
+      <td><a th:href="@{/lecturer/students/{id}(id=${s.student().id})}" th:text="${s.student().fullName}">Name</a>
+          <div class="muted small" th:text="'@' + ${s.student().username}"></div></td>
+      <td th:text="${s.quizzesTaken()} + '/' + ${s.quizzesTotal()}"></td>
+      <td th:text="${s.quizzesTaken() > 0} ? ${s.avgQuizPercent()} + '%' : '—'"></td>
+      <td th:text="${s.assignmentsDone()} + '/' + ${s.assignmentsTotal()}"></td>
+      <td th:text="${s.homeworksDone()} + '/' + ${s.homeworksTotal()}"></td>
+      <td th:text="${s.avgMarks() != null} ? ${s.avgMarks()} : '—'"></td>
+      <td class="bar-cell"><div class="bar"><i th:style="'width:' + ${s.overallPercent()} + '%'" th:classappend="${s.overallPercent() < 40} ? 'low' : (${s.overallPercent() < 75} ? 'mid' : 'high')"></i></div><span th:text="${s.overallPercent()} + '%'"></span></td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

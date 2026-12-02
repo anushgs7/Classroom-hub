@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${quiz.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('quizzes')}"></nav>
+<main>
+  <a th:href="@{/lecturer/quizzes}">← Quizzes</a>
+  <div class="page-head"><h1 th:text="${quiz.title}">Quiz</h1></div>
+  <p class="muted" th:text="${#temporals.format(quiz.startTime,'dd MMM yyyy HH:mm')} + ' → ' + ${#temporals.format(quiz.endTime,'dd MMM yyyy HH:mm')} + ' · ' + ${quiz.questions.size()} + ' questions'"></p>
+  <p th:text="${quiz.description}"></p>
+  <div class="cards">
+    <div class="card stat"><b th:text="${attempts.size()}">0</b><span>Attempted</span></div>
+    <div class="card stat"><b th:text="${notAttempted.size()}">0</b><span>Not attempted</span></div>
+    <div class="card stat"><b th:text="${average} + '%'">0%</b><span>Average score</span></div>
+  </div>
+  <h2>Results</h2>
+  <p class="muted" th:if="${attempts.isEmpty()}">No submissions yet.</p>
+  <table class="table" th:unless="${attempts.isEmpty()}">
+    <thead><tr><th>Student</th><th>Score</th><th>%</th><th>Submitted</th></tr></thead>
+    <tbody><tr th:each="a : ${attempts}">
+      <td><a th:href="@{/lecturer/students/{id}(id=${a.student.id})}" th:text="${a.student.fullName}"></a></td>
+      <td th:text="${a.score} + '/' + ${a.total}"></td><td th:text="${a.percent} + '%'"></td>
+      <td th:text="${#temporals.format(a.submittedAt,'dd MMM HH:mm')}"></td></tr></tbody>
+  </table>
+  <th:block th:if="${!notAttempted.isEmpty()}">
+    <h2>Not attempted</h2>
+    <p><span class="badge" th:each="s : ${notAttempted}" th:text="${s.fullName}" style="margin-right:.4rem"></span></p>
+  </th:block>
+  <h2>Questions</h2>
+  <ol class="qlist"><li th:each="q : ${quiz.questions}"><b th:text="${q.text}"></b>
+    <ul><li th:each="o, i : ${q.options}" th:classappend="${i.index == q.correctIndex} ? 'right-ans'" th:text="${o}"></li></ul></li></ol>
+</main>
+</body>
+</html>
