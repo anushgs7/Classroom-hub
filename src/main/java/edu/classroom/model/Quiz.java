@@ -7,9 +7,12 @@ import java.util.List;
 
 @Entity
 public class Quiz {
-    public enum Status { UPCOMING, OPEN, CLOSED }
+    public enum Status {
+        UPCOMING, OPEN, CLOSED
+    }
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(nullable = false)
     private String title;
@@ -25,26 +28,59 @@ public class Quiz {
     @OrderBy("id")
     private List<Question> questions = new ArrayList<>();
 
-    protected Quiz() {}
-    public Quiz(String title, String description, LocalDateTime startTime, LocalDateTime endTime, User createdBy) {
-        this.title = title; this.description = description;
-        this.startTime = startTime; this.endTime = endTime; this.createdBy = createdBy;
+    protected Quiz() {
     }
 
-    public void addQuestion(Question q) { q.setQuiz(this); questions.add(q); }
+    public Quiz(String title, String description, LocalDateTime startTime, LocalDateTime endTime, User createdBy) {
+        this.title = title;
+        this.description = description;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.createdBy = createdBy;
+    }
+
+    public void addQuestion(Question q) {
+        q.setQuiz(this);
+        questions.add(q);
+    }
 
     public Status statusAt(LocalDateTime now) {
-        if (now.isBefore(startTime)) return Status.UPCOMING;
-        if (now.isBefore(endTime)) return Status.OPEN;
+        if (now.isBefore(startTime))
+            return Status.UPCOMING;
+        if (now.isBefore(endTime))
+            return Status.OPEN;
         return Status.CLOSED;
     }
-    public Status getStatus() { return statusAt(LocalDateTime.now()); }
 
-    public Long getId() { return id; }
-    public String getTitle() { return title; }
-    public String getDescription() { return description; }
-    public LocalDateTime getStartTime() { return startTime; }
-    public LocalDateTime getEndTime() { return endTime; }
-    public User getCreatedBy() { return createdBy; }
-    public List<Question> getQuestions() { return questions; }
+    public Status getStatus() {
+        return statusAt(LocalDateTime.now());
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public List<Question> getQuestions() {
+        return questions;
+    }
 }

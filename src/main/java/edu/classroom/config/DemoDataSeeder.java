@@ -15,12 +15,15 @@ public class DemoDataSeeder implements CommandLineRunner {
     private final boolean enabled;
 
     public DemoDataSeeder(UserRepository users, PasswordEncoder encoder, @Value("${app.seed-demo}") boolean enabled) {
-        this.users = users; this.encoder = encoder; this.enabled = enabled;
+        this.users = users;
+        this.encoder = encoder;
+        this.enabled = enabled;
     }
 
     @Override
     public void run(String... args) {
-        if (!enabled || users.count() > 0) return;
+        if (!enabled || users.count() > 0)
+            return;
         users.save(new User("lecturer", "Demo Lecturer", encoder.encode("lecturer123"), Role.LECTURER));
         users.save(new User("student", "Demo Student", encoder.encode("student123"), Role.STUDENT));
     }
